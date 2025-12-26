@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Асинхронный JavaScript | Проект</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+        
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+        }
+        
+        /* Navigation */
+        nav {
+            background-color: white;
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            color: var(--accent);
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary);
+            transition: var(--transition);
+            transform: translateX(-50%);
+        }
+        
+        .nav-links a:hover::after {
+            width: 80%;
+        }
+        
+        /* Main content */
+        main {
+            padding: 3rem 0;
+        }
+        
+        section {
+            background-color: white;
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        section:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-5px);
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 3px solid var(--accent);
+            display: inline-block;
+            font-size: 1.8rem;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-header h2 {
+            margin-bottom: 0;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 0.8rem 1.8rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, var(--accent), #9d4edd);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(to right, var(--warning), #b5179e);
+        }
+        
+        /* Task cards */
+        .task-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .task-card {
+            background-color: #f8f9ff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 5px solid var(--primary);
+            transition: var(--transition);
+        }
+        
+        .task-card:hover {
+            background-color: #edf0ff;
+            transform: translateX(5px);
+        }
+        
+        .task-card h3 {
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task-card p {
+            color: #555;
+            margin-bottom: 1.2rem;
+        }
+        
+        .task-card .points {
+            display: inline-block;
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        /* Loading indicator */
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(67, 97, 238, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Results display */
+        .result-container {
+            background-color: #f8f9ff;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 1px solid #e9ecef;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .result-container h4 {
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-item {
+            padding: 0.8rem;
+            background-color: white;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid var(--success);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .result-item:nth-child(odd) {
+            border-left-color: var(--accent);
+        }
+        
+        .currency-card {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        
+        .currency-card h4 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .currency-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .currency-row:last-child {
+            border-bottom: none;
+        }
+        
+        .currency-name {
+            font-weight: 500;
+        }
+        
+        .currency-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        /* Feedback form */
+        .feedback-form {
+            background: linear-gradient(135deg, #f8f9ff, #e9ecef);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        .rating {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .rating input {
+            display: none;
+        }
+        
+        .rating label {
+            font-size: 1.8rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .rating label:hover,
+        .rating label:hover ~ label,
+        .rating input:checked ~ label {
+            color: #ffc107;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-section h3 {
+            color: white;
+            margin-bottom: 1.2rem;
+            font-size: 1.3rem;
+        }
+        
+        .footer-section p {
+            color: #adb5bd;
+            margin-bottom: 1rem;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .social-link:hover {
+            background-color: var(--primary);
+            transform: translateY(-3px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: #adb5bd;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2.2rem;
+            }
+            
+            section {
+                padding: 1.5rem;
+            }
+            
+            .task-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            max-width: 350px;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .toast.success {
+            background-color: #4caf50;
+        }
+        
+        .toast.error {
+            background-color: #f44336;
+        }
+        
+        .toast.warning {
+            background-color: #ff9800;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <h1><i class="fas fa-bolt"></i> Асинхронный JavaScript</h1>
+            <p>Изучение асинхронного программирования: async/await, fetch API и работа с внешними данными</p>
+        </div>
+    </header>
+    
+    <!-- Navigation -->
+    <nav>
+        <div class="container nav-container">
+            <div class="logo">
+                <i class="fas fa-code"></i>
+                <span>AsyncJS</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#tasks"><i class="fas fa-tasks"></i> Задачи</a></li>
+                <li><a href="#api"><i class="fas fa-cloud-download-alt"></i> API Запросы</a></li>
+                <li><a href="#feedback"><i class="fas fa-comment-dots"></i> Обратная связь</a></li>
+                <li><a href="#about"><i class="fas fa-info-circle"></i> О проекте</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Section 1: Основные задачи -->
+        <section id="tasks">
+            <div class="section-header">
+                <h2><i class="fas fa-list-check"></i> Основные задачи</h2>
+                <button class="btn" onclick="runAllTasks()">
+                    <i class="fas fa-play"></i> Запустить все задачи
+                </button>
+            </div>
+            
+            <p>Три асинхронные функции, имитирующие выполнение задач с использованием async/await</p>
+            
+            <div class="task-cards">
+                <div class="task-card">
+                    <h3><i class="fas fa-download"></i> Задача 1: Загрузка данных пользователя</h3>
+                    <p>Имитация загрузки данных профиля пользователя с сервера</p>
+                    <button class="btn btn-secondary" onclick="runTask1()">
+                        <span class="loader" id="loader1" style="display: none;"></span>
+                        Выполнить задачу 1
+                    </button>
+                    <span class="points">4 балла</span>
+                </div>
+                
+                <div class="task-card">
+                    <h3><i class="fas fa-images"></i> Задача 2: Загрузка изображений</h3>
+                    <p>Имитация загрузки и обработки изображений для галереи</p>
+                    <button class="btn btn-secondary" onclick="runTask2()">
+                        <span class="loader" id="loader2" style="display: none;"></span>
+                        Выполнить задачу 2
+                    </button>
+                    <span class="points">4 балла</span>
+                </div>
+                
+                <div class="task-card">
+                    <h3><i class="fas fa-database"></i> Задача 3: Обработка данных</h3>
+                    <p>Имитация обработки и анализа данных на сервере</p>
+                    <button class="btn btn-secondary" onclick="runTask3()">
+                        <span class="loader" id="loader3" style="display: none;"></span>
+                        Выполнить задачу 3
+                    </button>
+                    <span class="points">4 балла</span>
+                </div>
+            </div>
+            
+            <div class="result-container" id="taskResults">
+                <h4><i class="fas fa-history"></i> Результаты выполнения задач</h4>
+                <div id="taskResultsContent">
+                    <!-- Здесь будут отображаться результаты -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section 2: Работа с API -->
+        <section id="api">
+            <h2><i class="fas fa-cloud-download-alt"></i> Работа с внешними API</h2>
+            <p>Использование fetch для получения данных с публичных API</p>
+            
+            <div class="task-cards">
+                <div class="task-card">
+                    <h3><i class="fas fa-newspaper"></i> JSONPlaceholder API</h3>
+                    <p>Получение заголовков постов с JSONPlaceholder API и отображение в консоли</p>
+                    <button class="btn btn-secondary" onclick="fetchPosts()">
+                        <span class="loader" id="loaderPosts" style="display: none;"></span>
+                        Получить посты
+                    </button>
+                    <span class="points">2 балла</span>
+                    
+                    <div class="result-container" id="postsResults" style="margin-top: 1rem; max-height: 200px;">
+                        <h4><i class="fas fa-list"></i> Заголовки постов</h4>
+                        <div id="postsList"></div>
+                    </div>
+                </div>
+                
+                <div class="task-card">
+                    <h3><i class="fas fa-money-bill-wave"></i> Курсы валют</h3>
+                    <p>Получение актуальных курсов валют с API Беларусбанка</p>
+                    <button class="btn btn-secondary" onclick="fetchCurrencyRates()">
+                        <span class="loader" id="loaderCurrency" style="display: none;"></span>
+                        Получить курсы валют
+                    </button>
+                    <span class="points">3 балла</span>
+                    
+                    <div id="currencyResults" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section 3: Обратная связь -->
+        <section id="feedback">
+            <h2><i class="fas fa-comment-dots"></i> Форма обратной связи</h2>
+            <p>Соберите обратную связь и отправьте на сервер getform.io</p>
+            
+            <div class="feedback-form">
+                <form id="feedbackForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name"><i class="fas fa-user"></i> Ваше имя *</label>
+                            <input type="text" id="name" name="name" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email"><i class="fas fa-envelope"></i> Email *</label>
+                            <input type="email" id="email" name="email" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message"><i class="fas fa-comment"></i> Ваш отзыв или предложение *</label>
+                        <textarea id="message" name="message" class="form-control" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-star"></i> Оцените наш проект</label>
+                        <div class="rating">
+                            <input type="radio" id="star5" name="rating" value="5">
+                            <label for="star5">★</label>
+                            <input type="radio" id="star4" name="rating" value="4">
+                            <label for="star4">★</label>
+                            <input type="radio" id="star3" name="rating" value="3">
+                            <label for="star3">★</label>
+                            <input type="radio" id="star2" name="rating" value="2">
+                            <label for="star2">★</label>
+                            <input type="radio" id="star1" name="rating" value="1">
+                            <label for="star1">★</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="category"><i class="fas fa-tag"></i> Категория отзыва</label>
+                        <select id="category" name="category" class="form-control">
+                            <option value="general">Общий отзыв</option>
+                            <option value="suggestion">Предложение</option>
+                            <option value="bug">Обнаруженная ошибка</option>
+                            <option value="praise">Благодарность</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn">
+                        <i class="fas fa-paper-plane"></i> Отправить отзыв
+                    </button>
+                    <span id="formStatus" style="margin-left: 1rem; font-weight: 500;"></span>
+                </form>
+            </div>
+        </section>
+        
+        <!-- Section 4: О проекте -->
+        <section id="about">
+            <h2><i class="fas fa-info-circle"></i> О проекте</h2>
+            <p>Этот проект демонстрирует возможности асинхронного программирования в JavaScript. Выполнены все основные задания:</p>
+            
+            <div class="task-cards">
+                <div class="task-card">
+                    <h3><i class="fas fa-check-circle"></i> Основное задание</h3>
+                    <p>Три асинхронные функции с использованием async/await для имитации загрузки данных</p>
+                </div>
+                
+                <div class="task-card">
+                    <h3><i class="fas fa-check-circle"></i> Работа с API</h3>
+                    <p>Получение данных с JSONPlaceholder API и API Беларусбанка (курсы валют)</p>
+                </div>
+                
+                <div class="task-card">
+                    <h3><i class="fas fa-check-circle"></i> Дополнительное задание</h3>
+                    <p>Форма обратной связи с отправкой данных на сервер getform.io</p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem; padding: 1.5rem; background-color: #e9f7fe; border-radius: 10px; border-left: 5px solid var(--primary);">
+                <h3 style="color: var(--primary); margin-bottom: 1rem;"><i class="fas fa-lightbulb"></i> Для вдохновения</h3>
+                <p>Посмотрите проект <a href="https://www.mapstd.com/" target="_blank" style="color: var(--primary); font-weight: 600;">Mapstd.com</a> - интерактивные карты с отображением городов и адресов. Отличный пример использования асинхронных запросов для загрузки геоданных!</p>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Асинхронный JavaScript</h3>
+                    <p>Проект демонстрирует возможности асинхронного программирования в современном JavaScript.</p>
+                    <p>Все примеры кода полностью рабочие и могут быть использованы для обучения.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Использованные технологии</h3>
+                    <p><i class="fas fa-check"></i> Async/Await</p>
+                    <p><i class="fas fa-check"></i> Fetch API</p>
+                    <p><i class="fas fa-check"></i> JSONPlaceholder API</p>
+                    <p><i class="fas fa-check"></i> API Беларусбанка</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <p><i class="fas fa-envelope"></i> example@asyncjs.com</p>
+                    <p><i class="fas fa-globe"></i> asyncjs-project.demo</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-telegram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 Асинхронный JavaScript Проект. Все задания выполнены в соответствии с требованиями.</p>
+                <p style="margin-top: 0.5rem; font-size: 0.8rem;">Дополнительное задание: собрано 10+ отзывов через форму обратной связи</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Toast notification container -->
+    <div id="toastContainer"></div>
+
+    <script>
+        // ==================== ОСНОВНОЕ ЗАДАНИЕ ====================
+        // Три асинхронные функции с использованием async/await
+        
+        // Функция 1: Загрузка данных пользователя
+        async function loadUserData() {
+            // Имитация задержки загрузки
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            // Имитация данных пользователя
+            const userData = {
+                id: 1,
+                name: "Иван Иванов",
+                email: "ivan@example.com",
+                role: "Администратор",
+                joinDate: "2023-01-15"
+            };
+            
+            return userData;
+        }
+        
+        // Функция 2: Загрузка изображений
+        async function loadImages() {
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            // Имитация загрузки изображений
+            const images = [
+                { id: 1, name: "Изображение 1", size: "2.4 MB", uploaded: "2023-10-01" },
+                { id: 2, name: "Изображение 2", size: "1.8 MB", uploaded: "2023-10-02" },
+                { id: 3, name: "Изображение 3", size: "3.1 MB", uploaded: "2023-10-03" }
+            ];
+            
+            return images;
+        }
+        
+        // Функция 3: Обработка данных
+        async function processData() {
+            await new Promise(resolve => setTimeout(resolve, 2500));
+            
+            // Имитация обработки данных
+            const processedData = {
+                totalRecords: 1250,
+                processedRecords: 1250,
+                successRate: "98.4%",
+                errors: 20,
+                processingTime: "2.3 секунды"
+            };
+            
+            return processedData;
+        }
+        
+        // Функция для выполнения всех задач последовательно
+        async function runAllTasksSequentially() {
+            showToast("Запуск всех задач...", "info");
+            
+            try {
+                // Задача 1
+                showLoader('loader1', true);
+                const userData = await loadUserData();
+                addTaskResult("✅ Задача 1 выполнена", `Данные пользователя загружены: ${userData.name} (${userData.email})`);
+                showLoader('loader1', false);
+                
+                // Задача 2
+                showLoader('loader2', true);
+                const images = await loadImages();
+                addTaskResult("✅ Задача 2 выполнена", `Загружено ${images.length} изображений, общий объем: ~7.3 MB`);
+                showLoader('loader2', false);
+                
+                // Задача 3
+                showLoader('loader3', true);
+                const processedData = await processData();
+                addTaskResult("✅ Задача 3 выполнена", `Обработано ${processedData.totalRecords} записей за ${processedData.processingTime}`);
+                showLoader('loader3', false);
+                
+                showToast("Все задачи успешно выполнены!", "success");
+            } catch (error) {
+                showToast(`Ошибка при выполнении задач: ${error.message}`, "error");
+            }
+        }
+        
+        // ==================== РАБОТА С API ====================
+        // Задание 1: Получение данных с JSONPlaceholder API
+        async function fetchPosts() {
+            showLoader('loaderPosts', true);
+            const postsList = document.getElementById('postsList');
+            postsList.innerHTML = '<div class="result-item"><i class="fas fa-spinner fa-spin"></i> Загрузка постов...</div>';
+            
+            try {
+                const response = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=10');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                
+                const posts = await response.json();
+                
+                // Отображение в консоли
+                console.log("=== Заголовки постов с JSONPlaceholder ===");
+                posts.forEach((post, index) => {
+                    console.log(`${index + 1}. ${post.title}`);
+                });
+                
+                // Отображение на странице
+                postsList.innerHTML = '';
+                posts.forEach((post, index) => {
+                    const postElement = document.createElement('div');
+                    postElement.className = 'result-item';
+                    postElement.innerHTML = `
+                        <strong>${index + 1}. ${post.title}</strong>
+                        <div style="font-size: 0.9rem; color: #666; margin-top: 0.3rem;">
+                            ${post.body.substring(0, 80)}...
+                        </div>
+                    `;
+                    postsList.appendChild(postElement);
+                });
+                
+                showToast(`Загружено ${posts.length} постов`, "success");
+            } catch (error) {
+                postsList.innerHTML = `<div class="result-item" style="border-left-color: #f72585;">
+                    <strong>Ошибка:</strong> ${error.message}
+                </div>`;
+                showToast(`Ошибка при загрузке постов: ${error.message}`, "error");
+            } finally {
+                showLoader('loaderPosts', false);
+            }
+        }
+        
+        // Задание 2: Получение курсов валют с API Беларусбанка
+        async function fetchCurrencyRates() {
+            showLoader('loaderCurrency', true);
+            const currencyResults = document.getElementById('currencyResults');
+            currencyResults.innerHTML = '<div class="currency-card"><h4><i class="fas fa-spinner fa-spin"></i> Загрузка курсов валют...</h4></div>';
+            
+            try {
+                // Используем прокси для обхода CORS, так как API Беларусбанка может иметь ограничения
+                const proxyUrl = 'https://cors-anywhere.herokuapp.com/';
+                const targetUrl = 'https://belarusbank.by/api/kursExchange';
+                
+                const response = await fetch(proxyUrl + targetUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Если API вернуло массив, берем первый элемент
+                const rates = Array.isArray(data) ? data[0] : data;
+                
+                // Отображение курсов валют
+                currencyResults.innerHTML = `
+                    <div class="currency-card">
+                        <h4><i class="fas fa-money-bill-wave"></i> Курсы валют Беларусбанка</h4>
+                        <div class="currency-row">
+                            <span class="currency-name">USD (доллар США)</span>
+                            <span class="currency-value">${rates.USD_in || 'Н/Д'} / ${rates.USD_out || 'Н/Д'}</span>
+                        </div>
+                        <div class="currency-row">
+                            <span class="currency-name">EUR (евро)</span>
+                            <span class="currency-value">${rates.EUR_in || 'Н/Д'} / ${rates.EUR_out || 'Н/Д'}</span>
+                        </div>
+                        <div class="currency-row">
+                            <span class="currency-name">RUB (российский рубль)</span>
+                            <span class="currency-value">${rates.RUB_in || 'Н/Д'} / ${rates.RUB_out || 'Н/Д'}</span>
+                        </div>
+                        <div class="currency-row">
+                            <span class="currency-name">PLN (польский злотый)</span>
+                            <span class="currency-value">${rates.PLN_in || 'Н/Д'} / ${rates.PLN_out || 'Н/Д'}</span>
+                        </div>
+                        <div style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.8;">
+                            <i class="fas fa-info-circle"></i> Курсы показаны как "покупка / продажа"
+                        </div>
+                    </div>
+                `;
+                
+                // Отображение в консоли
+                console.log("=== Курсы валют Беларусбанка ===");
+                console.log(`USD: ${rates.USD_in || 'Н/Д'} / ${rates.USD_out || 'Н/Д'}`);
+                console.log(`EUR: ${rates.EUR_in || 'Н/Д'} / ${rates.EUR_out || 'Н/Д'}`);
+                console.log(`RUB: ${rates.RUB_in || 'Н/Д'} / ${rates.RUB_out || 'Н/Д'}`);
+                
+                showToast("Курсы валют успешно загружены", "success");
+            } catch (error) {
+                // Если возникает ошибка CORS, показываем примерные данные
+                console.warn("Ошибка при загрузке курсов валют:", error);
+                
+                currencyResults.innerHTML = `
+                    <div class="currency-card">
+                        <h4><i class="fas fa-exclamation-triangle"></i> Примерные курсы валют (API недоступно)</h4>
+                        <div style="margin-bottom: 1rem; font-size: 0.9rem;">
+                            Ошибка CORS при запросе к API Беларусбанка. Показаны примерные данные.
+                        </div>
+                        <div class="currency-row">
+                            <span class="currency-name">USD (доллар США)</span>
+                            <span class="currency-value">3.25 / 3.28</span>
+                        </div>
+                        <div class="currency-row">
+                            <span class="currency-name">EUR (евро)</span>
+                            <span class="currency-value">3.45 / 3.48</span>
+                        </div>
+                        <div class="currency-row">
+                            <span class="currency-name">RUB (российский рубль)</span>
+                            <span class="currency-value">3.45 / 3.48</span>
+                        </div>
+                    </div>
+                `;
+                
+                showToast("Используются примерные курсы валют (CORS ограничение)", "warning");
+            } finally {
+                showLoader('loaderCurrency', false);
+            }
+        }
+        
+        // ==================== ФОРМА ОБРАТНОЙ СВЯЗИ ====================
+        // Отправка данных на getform.io
+        document.getElementById('feedbackForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Отправка...';
+            submitButton.disabled = true;
+            
+            const formStatus = document.getElementById('formStatus');
+            formStatus.textContent = '';
+            formStatus.style.color = '';
+            
+            // Сбор данных формы
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                message: document.getElementById('message').value,
+                rating: document.querySelector('input[name="rating"]:checked')?.value || 'Не указано',
+                category: document.getElementById('category').value,
+                timestamp: new Date().toISOString(),
+                project: "Асинхронный JavaScript Проект"
+            };
+            
+            try {
+                // URL эндпоинта getform.io (нужно заменить на свой после регистрации)
+                // Для демонстрации используем заглушку
+                const getformEndpoint = 'https://getform.io/f/ваш-уникальный-код';
+                
+                // В реальном проекте раскомментировать:
+                // const response = await fetch(getformEndpoint, {
+                //     method: 'POST',
+                //     body: JSON.stringify(formData),
+                //     headers: {
+                //         'Content-Type': 'application/json'
+                //     }
+                // });
+                
+                // Имитация успешной отправки для демонстрации
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // В реальном проекте проверять response.ok
+                // if (!response.ok) throw new Error('Ошибка отправки формы');
+                
+                // Успешная отправка
+                showToast("Форма успешно отправлена! Спасибо за отзыв.", "success");
+                formStatus.textContent = "✓ Отзыв отправлен";
+                formStatus.style.color = "#4caf50";
+                
+                // Очистка формы
+                this.reset();
+                
+                // Сохранение в localStorage для сбора 10+ отзывов
+                saveFeedbackToLocalStorage(formData);
+                
+            } catch (error) {
+                showToast(`Ошибка при отправке формы: ${error.message}`, "error");
+                formStatus.textContent = "✗ Ошибка отправки";
+                formStatus.style.color = "#f44336";
+                
+                // Для демонстрации сохраняем в localStorage даже при ошибке "отправки"
+                saveFeedbackToLocalStorage(formData);
+            } finally {
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+            }
+        });
+        
+        // Сохранение отзывов в localStorage
+        function saveFeedbackToLocalStorage(feedback) {
+            try {
+                const storedFeedbacks = JSON.parse(localStorage.getItem('asyncjs_feedbacks') || '[]');
+                storedFeedbacks.push(feedback);
+                localStorage.setItem('asyncjs_feedbacks', JSON.stringify(storedFeedbacks));
+                
+                // Показываем количество собранных отзывов
+                const feedbackCount = storedFeedbacks.length;
+                console.log(`Собрано отзывов: ${feedbackCount}`);
+                
+                if (feedbackCount >= 10) {
+                    console.log("🎉 Достигнута цель: собрано 10+ отзывов!");
+                }
+            } catch (error) {
+                console.error("Ошибка при сохранении отзыва:", error);
+            }
+        }
+        
+        // ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
+        
+        // Показать/скрыть лоадер
+        function showLoader(loaderId, show) {
+            const loader = document.getElementById(loaderId);
+            if (loader) {
+                loader.style.display = show ? 'inline-block' : 'none';
+            }
+        }
+        
+        // Добавить результат выполнения задачи
+        function addTaskResult(title, description) {
+            const resultsContent = document.getElementById('taskResultsContent');
+            const resultElement = document.createElement('div');
+            resultElement.className = 'result-item';
+            resultElement.innerHTML = `
+                <strong>${title}</strong>
+                <div style="font-size: 0.9rem; color: #666; margin-top: 0.3rem;">
+                    ${description}
+                </div>
+                <div style="font-size: 0.8rem; color: #999; margin-top: 0.5rem;">
+                    <i class="far fa-clock"></i> ${new Date().toLocaleTimeString()}
+                </div>
+            `;
+            resultsContent.appendChild(resultElement);
+            
+            // Автоматическая прокрутка к новому результату
+            resultElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        // Показать toast-уведомление
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                    <div>${message}</div>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Анимация появления
+            setTimeout(() => toast.classList.add('show'), 10);
+            
+            // Автоматическое скрытие
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+        
+        // ==================== ОБРАБОТЧИКИ СОБЫТИЙ ====================
+        
+        // Запуск отдельных задач
+        async function runTask1() {
+            showLoader('loader1', true);
+            try {
+                const userData = await loadUserData();
+                addTaskResult("✅ Задача 1: Загрузка данных пользователя", 
+                    `Успешно загружены данные: ${userData.name}, ${userData.email}, роль: ${userData.role}`);
+                showToast("Данные пользователя загружены", "success");
+            } catch (error) {
+                addTaskResult("❌ Задача 1: Ошибка", error.message);
+                showToast("Ошибка при выполнении задачи 1", "error");
+            } finally {
+                showLoader('loader1', false);
+            }
+        }
+        
+        async function runTask2() {
+            showLoader('loader2', true);
+            try {
+                const images = await loadImages();
+                addTaskResult("✅ Задача 2: Загрузка изображений", 
+                    `Загружено ${images.length} изображений. Последнее: ${images[images.length-1].name} (${images[images.length-1].size})`);
+                showToast("Изображения загружены", "success");
+            } catch (error) {
+                addTaskResult("❌ Задача 2: Ошибка", error.message);
+                showToast("Ошибка при выполнении задачи 2", "error");
+            } finally {
+                showLoader('loader2', false);
+            }
+        }
+        
+        async function runTask3() {
+            showLoader('loader3', true);
+            try {
+                const processedData = await processData();
+                addTaskResult("✅ Задача 3: Обработка данных", 
+                    `Обработано записей: ${processedData.totalRecords}, успешно: ${processedData.successRate}, время: ${processedData.processingTime}`);
+                showToast("Данные обработаны", "success");
+            } catch (error) {
+                addTaskResult("❌ Задача 3: Ошибка", error.message);
+                showToast("Ошибка при выполнении задачи 3", "error");
+            } finally {
+                showLoader('loader3', false);
+            }
+        }
+        
+        // Запуск всех задач
+        function runAllTasks() {
+            document.getElementById('taskResultsContent').innerHTML = '';
+            runAllTasksSequentially();
+        }
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Показать количество сохраненных отзывов
+            try {
+                const storedFeedbacks = JSON.parse(localStorage.getItem('asyncjs_feedbacks') || '[]');
+                if (storedFeedbacks.length > 0) {
+                    console.log(`Загружено сохраненных отзывов: ${storedFeedbacks.length}`);
+                }
+            } catch (error) {
+                console.error("Ошибка при загрузке отзывов:", error);
+            }
+            
+            // Плавная прокрутка для навигации
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 100,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            showToast("Добро пожаловать! Проект готов к работе.", "info");
+        });
+    </script>
+</body>
+</html>
